@@ -18,8 +18,8 @@ function doPost(e) {
       sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold').setBackground('#ffe14d');
     }
     const p = (e && e.parameter) || {};
-    // Clip long input and stop cell formulas (a value starting with = + - @ is stored as text).
-    const clean = v => String(v || '').slice(0, 120).replace(/^[=+\-@]/, "'$&");
+    // Store every value as text (keeps the leading 0 in phone numbers, and stops cell formulas).
+    const clean = v => "'" + String(v || '').slice(0, 120);
     const row = [new Date()].concat(KEYS.map(k => clean(p[k])), ['']);
     sh.appendRow(row);
     sh.getRange(sh.getLastRow(), HEAD.length).insertCheckboxes();

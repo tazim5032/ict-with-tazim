@@ -16,7 +16,7 @@ form.addEventListener('submit', e => {
   err.textContent = '';
   form.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
   const bad = [];
-  ['name', 'phone', 'college', 'year', 'plan'].forEach(n => { if (!form[n].value.trim()) bad.push(form[n]); });
+  ['batch', 'name', 'phone', 'college', 'year', 'plan', 'guardian'].forEach(n => { if (!form[n].value.trim()) bad.push(form[n]); });
   if (form.phone.value.trim() && !phoneOk(form.phone.value)) bad.push(form.phone);
   if (form.guardian.value.trim() && !phoneOk(form.guardian.value)) bad.push(form.guardian);
   if (bad.length) {
@@ -29,13 +29,14 @@ form.addEventListener('submit', e => {
   const msg = [
     'আসসালামু আলাইকুম স্যার, আমি HSC ICT স্পেশাল কোর্সে ভর্তি হতে চাই।',
     '',
+    `ব্যাচ: ${f('batch')}`,
     `নাম: ${f('name')}`,
     `মোবাইল: ${f('phone')}`,
     `কলেজ: ${f('college')}`,
     `HSC বছর: ${f('year')}`,
     f('group') && `বিভাগ: ${f('group')}`,
     `ফি প্ল্যান: ${f('plan')}`,
-    f('guardian') && `অভিভাবকের নম্বর: ${f('guardian')}`,
+    `অভিভাবকের নম্বর: ${f('guardian')}`,
   ].filter(x => x !== '' && x !== false).join('\n').replace('\n\n\n', '\n\n');
   window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
 });
@@ -44,7 +45,7 @@ form.addEventListener('submit', e => {
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => {
   if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); }
 }), { threshold: .12 }) : null;
-document.querySelectorAll('.card, .chapters li, .plan, .sched div, .extras div, details, .teacher, .form').forEach(el => {
+document.querySelectorAll('.card, .chapters li, .plan, .sched div, .extras div, details, .tcard, .form').forEach(el => {
   if (io) { el.classList.add('reveal'); io.observe(el); }
 });
 

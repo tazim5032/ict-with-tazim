@@ -1,63 +1,99 @@
-// Registration: builds a WhatsApp message with the student's details (no server needed).
 const WA = '8801611869445';
-const form = document.getElementById('regForm');
-const err = document.getElementById('err');
+const bn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
 
-// "Join this plan" buttons pre-select the plan
-document.querySelectorAll('[data-plan]').forEach(a => a.addEventListener('click', () => {
-  form.plan.value = a.dataset.plan;
+// ---------- Checklist ----------
+const boxes = [...document.querySelectorAll('#checklist input')];
+const score = document.getElementById('score');
+const msgs = ['', 'একটা মিলেছে? শুরু করার জন্য যথেষ্ট।', 'দুইটা! ঠিক জায়গায় এসেছ।', 'এই কোর্সটা আসলেই তোমার জন্য 👌', 'এই কোর্সটা আসলেই তোমার জন্য 👌', 'চিন্তা নেই, একসাথে ঠিক করে ফেলব 💪', 'সবগুলো! তাহলে আর দেরি কেন? 😄'];
+boxes.forEach(b => b.addEventListener('change', () => {
+  const n = boxes.filter(x => x.checked).length;
+  score.innerHTML = `<b>${bn(n)}</b>/৬ মিলেছে${n ? `<small>${msgs[n]}</small>` : ''}`;
 }));
 
-const bnDigits = s => s.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
-const phoneOk = v => /^(\+?88)?01[3-9]\d{8}$/.test(bnDigits(v).replace(/[\s-]/g, ''));
+// ---------- Logic gate playground ----------
+const G = {
+  AND: [(a, b) => a & b, 'Y = A · B'],
+  OR: [(a, b) => a | b, 'Y = A + B'],
+  NAND: [(a, b) => 1 - (a & b), "Y = (A · B)'"],
+  NOR: [(a, b) => 1 - (a | b), "Y = (A + B)'"],
+  XOR: [(a, b) => a ^ b, 'Y = A ⊕ B'],
+};
+let gate = 'AND', A = 0, B = 0;
+const swA = document.getElementById('swA'), swB = document.getElementById('swB');
+const bulb = document.getElementById('bulb'), tt = document.getElementById('tt');
+function draw() {
+  const f = G[gate][0], y = f(A, B);
+  document.getElementById('gateName').textContent = gate;
+  document.getElementById('gateExpr').textContent = G[gate][1];
+  swA.setAttribute('aria-pressed', !!A); swA.querySelector('b').textContent = A;
+  swB.setAttribute('aria-pressed', !!B); swB.querySelector('b').textContent = B;
+  bulb.classList.toggle('lit', !!y); bulb.querySelector('b').textContent = y;
+  tt.innerHTML = [[0, 0], [0, 1], [1, 0], [1, 1]].map(([a, b]) =>
+    `<tr class="${a === A && b === B ? 'cur' : ''}"><td>${a}</td><td>${b}</td><td>${f(a, b)}</td></tr>`).join('');
+}
+swA.onclick = () => { A ^= 1; draw(); };
+swB.onclick = () => { B ^= 1; draw(); };
+document.querySelectorAll('.gates button').forEach(btn => btn.onclick = () => {
+  document.querySelectorAll('.gates button').forEach(x => x.classList.toggle('on', x === btn));
+  gate = btn.dataset.g; draw();
+});
+draw();
+
+// ---------- Registration form (sends details to WhatsApp) ----------
+const form = document.getElementById('regForm');
+const err = document.getElementById('err');
+const course = () => form.querySelector('input[name=course]:checked').value;
+function syncCourse() {
+  const c = course();
+  form.querySelectorAll('.only-batch').forEach(el => el.hidden = c !== 'batch');
+  form.querySelectorAll('.only-consult').forEach(el => el.hidden = c !== 'consult');
+}
+form.querySelectorAll('input[name=course]').forEach(r => r.addEventListener('change', syncCourse));
+document.querySelectorAll('[data-course]').forEach(a => a.addEventListener('click', () => {
+  form.querySelector(`input[name=course][value=${a.dataset.course}]`).checked = true; syncCourse();
+}));
+syncCourse();
+
+const toEn = s => s.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+const phoneOk = v => /^(\+?88)?01[3-9]\d{8}$/.test(toEn(v).replace(/[\s-]/g, ''));
 
 form.addEventListener('submit', e => {
   e.preventDefault();
   err.textContent = '';
   form.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
-  const bad = [];
-  ['batch', 'name', 'phone', 'college', 'year', 'plan', 'guardian'].forEach(n => { if (!form[n].value.trim()) bad.push(form[n]); });
-  if (form.phone.value.trim() && !phoneOk(form.phone.value)) bad.push(form.phone);
-  if (form.guardian.value.trim() && !phoneOk(form.guardian.value)) bad.push(form.guardian);
+  const c = course();
+  const need = c === 'batch' ? ['batch', 'name', 'phone', 'guardian', 'college', 'year', 'plan'] : ['level', 'name', 'phone', 'guardian', 'college'];
+  const bad = need.map(n => form[n]).filter(el => !el.value.trim());
+  const badPhone = ['phone', 'guardian'].map(n => form[n]).filter(el => el.value.trim() && !phoneOk(el.value));
+  bad.push(...badPhone);
   if (bad.length) {
     bad.forEach(el => el.classList.add('invalid'));
-    err.textContent = bad.includes(form.phone) && form.phone.value.trim() ? 'মোবাইল নম্বরটা ঠিক আছে কিনা দেখো (01XXXXXXXXX)।' : 'তারকা (*) চিহ্নিত ঘরগুলো পূরণ করো।';
+    err.textContent = bad.length === badPhone.length ? 'মোবাইল নম্বরটা আরেকবার দেখো (01XXXXXXXXX)।' : 'লাল দাগ দেওয়া ঘরগুলো পূরণ করো।';
     bad[0].focus();
     return;
   }
   const f = n => form[n].value.trim();
-  const msg = [
-    'আসসালামু আলাইকুম স্যার, আমি HSC ICT স্পেশাল কোর্সে ভর্তি হতে চাই।',
-    '',
-    `ব্যাচ: ${f('batch')}`,
-    `নাম: ${f('name')}`,
-    `মোবাইল: ${f('phone')}`,
-    `কলেজ: ${f('college')}`,
-    `HSC বছর: ${f('year')}`,
-    f('group') && `বিভাগ: ${f('group')}`,
-    `ফি প্ল্যান: ${f('plan')}`,
-    `অভিভাবকের নম্বর: ${f('guardian')}`,
-  ].filter(x => x !== '' && x !== false).join('\n').replace('\n\n\n', '\n\n');
-  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  const lines = c === 'batch' ? [
+    'আসসালামু আলাইকুম, আমি HSC ICT স্পেশাল ব্যাচে ভর্তি হতে চাই।', '',
+    `শিক্ষার্থী: ${f('batch')}`, `নাম: ${f('name')}`, `মোবাইল: ${f('phone')}`, `অভিভাবকের নম্বর: ${f('guardian')}`,
+    `কলেজ: ${f('college')}`, `HSC বছর: ${f('year')}`, `ফি প্ল্যান: ${f('plan')}`,
+  ] : [
+    'আসসালামু আলাইকুম, আমি ওয়ান-টু-ওয়ান কনসালটেন্সি সেশন (৳৯৪৯) নিতে চাই।', '',
+    `প্রস্তুতি: ${f('level')}`, `নাম: ${f('name')}`, `মোবাইল: ${f('phone')}`, `অভিভাবকের নম্বর: ${f('guardian')}`,
+    `স্কুল/কলেজ: ${f('college')}`,
+  ];
+  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
 });
 
-// Reveal-on-scroll
-const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => {
-  if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); }
-}), { threshold: .12 }) : null;
-document.querySelectorAll('.card, .chapters li, .plan, .sched div, .extras div, details, .tcard, .form').forEach(el => {
-  if (io) { el.classList.add('reveal'); io.observe(el); }
-});
-
-// Hide the floating button while the form is on screen
-const fl = document.querySelector('.float-cta');
-const reg = document.getElementById('register');
-if (fl && 'IntersectionObserver' in window) {
-  new IntersectionObserver(([x]) => fl.classList.toggle('hide', x.isIntersecting), { threshold: .2 }).observe(reg);
-}
-
-// Show the floating button only after the hero is scrolled past
-const hero = document.querySelector('.hero');
-if (fl && hero && 'IntersectionObserver' in window) {
-  new IntersectionObserver(([x]) => fl.classList.toggle('top', x.isIntersecting), { threshold: .1 }).observe(hero);
+// ---------- Reveal on scroll + floating button ----------
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => es.forEach(x => {
+    if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); }
+  }), { threshold: .12 });
+  document.querySelectorAll('.checklist, .board, .toc, .term, .tcard, .ticket, .form, details').forEach(el => {
+    el.classList.add('reveal'); io.observe(el);
+  });
+  const fl = document.querySelector('.float-cta');
+  new IntersectionObserver(([x]) => fl.classList.toggle('top', x.isIntersecting), { threshold: .1 }).observe(document.querySelector('.hero'));
+  new IntersectionObserver(([x]) => fl.classList.toggle('hide', x.isIntersecting), { threshold: .2 }).observe(document.getElementById('register'));
 }

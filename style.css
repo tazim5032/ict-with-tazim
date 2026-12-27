@@ -261,3 +261,36 @@ details p{color:var(--ink2);margin-top:8px}
   .float-cta.hide,.float-cta.top{transform:translateY(130px)}
   .foot{padding-bottom:90px}
 }
+
+/* 3 courses, exam weeks, map (added) */
+.courses{grid-template-columns:repeat(3,1fr);gap:24px}
+.ticket{padding:22px}
+.ticket.exam{background:#eef6ff}
+.weeks{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:.8rem}
+.weeks span{color:var(--mute);margin-right:4px;font-weight:600}
+.weeks i{font-style:normal;width:24px;height:24px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;font-weight:700;background:#fff}
+.weeks i:nth-child(-n+4){background:var(--yellow)}
+.fees{grid-template-columns:1fr}
+.seg{grid-template-columns:repeat(3,1fr)}
+.seg span{font-size:.92rem;padding:9px 4px}
+.place{margin-top:26px;display:grid;grid-template-columns:.8fr 1.2fr;gap:28px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:22px;box-shadow:6px 6px 0 var(--ink)}
+.place h3{font-size:1.25rem;margin-bottom:6px}
+.place p:not(.tagline){color:var(--ink2);margin-bottom:10px}
+.map{position:relative;border:2px solid var(--ink);border-radius:8px;transform:rotate(.6deg)}
+.map iframe{display:block;width:100%;height:260px;border:0;border-radius:6px}
+.map .t1{left:auto;right:30px;top:-12px;transform:rotate(8deg);z-index:2}
+@media (max-width:1060px){.courses{grid-template-columns:1fr 1fr}}
+@media (max-width:980px){.place{grid-template-columns:1fr}}
+@media (max-width:640px){.courses{grid-template-columns:1fr}.place{padding:16px}.map iframe{height:220px}.seg span{font-size:.85rem}}
+
+/* not-for box + extra sticky (added) */
+.sticky.g{background:#d4f5dd;transform:rotate(2deg)}
+.notfor{margin-top:36px;background:#fff;border:2px dashed var(--red);border-radius:12px;padding:22px 26px;max-width:760px;margin-left:auto}
+.notfor h3{font-size:1.2rem;margin-bottom:10px}
+.notfor h3 span{color:var(--red);text-decoration:underline wavy var(--red);text-underline-offset:4px}
+.notfor ul{list-style:none;display:grid;gap:6px}
+.notfor li{padding-left:26px;position:relative;color:var(--ink2)}
+.notfor li::before{content:"✗";position:absolute;left:2px;color:var(--red);font-weight:700}
+.notfor .hand{margin-top:10px;font-size:1.15rem}
+@media (max-width:640px){.notes{display:grid;grid-template-columns:1fr 1fr}.notfor{padding:18px}}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,190px));max-width:420px}

@@ -46,6 +46,7 @@ const course = () => form.querySelector('input[name=course]:checked').value;
 function syncCourse() {
   const c = course();
   form.querySelectorAll('.only-batch').forEach(el => el.hidden = c !== 'batch');
+  form.querySelectorAll('.need-gender, .need-year').forEach(el => el.hidden = c === 'consult');
   form.querySelectorAll('.only-consult').forEach(el => el.hidden = c !== 'consult');
 }
 form.querySelectorAll('input[name=course]').forEach(r => r.addEventListener('change', syncCourse));
@@ -62,7 +63,7 @@ form.addEventListener('submit', e => {
   err.textContent = '';
   form.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
   const c = course();
-  const need = c === 'batch' ? ['batch', 'name', 'phone', 'guardian', 'college', 'year', 'plan'] : ['level', 'name', 'phone', 'guardian', 'college'];
+  const need = { batch: ['batch', 'name', 'phone', 'guardian', 'college', 'year', 'plan'], exam: ['batch', 'name', 'phone', 'guardian', 'college', 'year'], consult: ['level', 'name', 'phone', 'guardian', 'college'] }[c];
   const bad = need.map(n => form[n]).filter(el => !el.value.trim());
   const badPhone = ['phone', 'guardian'].map(n => form[n]).filter(el => el.value.trim() && !phoneOk(el.value));
   bad.push(...badPhone);
@@ -73,7 +74,11 @@ form.addEventListener('submit', e => {
     return;
   }
   const f = n => form[n].value.trim();
-  const lines = c === 'batch' ? [
+  const lines = c === 'exam' ? [
+    'আসসালামু আলাইকুম, আমি এক্সাম ও সলিউশন ব্যাচে (৳৪,৯৯০) ভর্তি হতে চাই।', '',
+    `শিক্ষার্থী: ${f('batch')}`, `নাম: ${f('name')}`, `মোবাইল: ${f('phone')}`, `অভিভাবকের নম্বর: ${f('guardian')}`,
+    `কলেজ: ${f('college')}`, `HSC বছর: ${f('year')}`,
+  ] : c === 'batch' ? [
     'আসসালামু আলাইকুম, আমি HSC ICT স্পেশাল ব্যাচে ভর্তি হতে চাই।', '',
     `শিক্ষার্থী: ${f('batch')}`, `নাম: ${f('name')}`, `মোবাইল: ${f('phone')}`, `অভিভাবকের নম্বর: ${f('guardian')}`,
     `কলেজ: ${f('college')}`, `HSC বছর: ${f('year')}`, `ফি প্ল্যান: ${f('plan')}`,

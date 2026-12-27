@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tazim5032.github.io/ict-with-tazim/sitemap.xml

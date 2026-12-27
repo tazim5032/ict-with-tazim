@@ -1,4 +1,7 @@
 const WA = '8801611869445';
+// Google Apps Script web app that saves each registration to a Google Sheet (see sheet/Code.gs).
+// Leave empty to only use WhatsApp.
+const SHEET_URL = '';
 const bn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
 
 // ---------- Checklist ----------
@@ -87,8 +90,31 @@ form.addEventListener('submit', e => {
     `প্রস্তুতি: ${f('level')}`, `নাম: ${f('name')}`, `মোবাইল: ${f('phone')}`, `অভিভাবকের নম্বর: ${f('guardian')}`,
     `স্কুল/কলেজ: ${f('college')}`,
   ];
+  if (SHEET_URL && !form.website.value) {
+    const data = new URLSearchParams({ course: { batch: 'HSC ICT ব্যাচ', exam: 'এক্সাম ব্যাচ', consult: 'কনসালটেন্সি' }[c] });
+    ['batch', 'level', 'name', 'phone', 'guardian', 'college', 'year', 'plan'].forEach(n => {
+      if (need.includes(n)) data.append(n, f(n));
+    });
+    fetch(SHEET_URL, { method: 'POST', mode: 'no-cors', body: data, keepalive: true }).catch(() => {});
+  }
   window.open(`https://wa.me/${WA}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
 });
+
+// ---------- Countdowns (Bangladesh time) ----------
+const cds = [...document.querySelectorAll('[data-countdown]')];
+function tick() {
+  const now = Date.now();
+  cds.forEach(el => {
+    const left = new Date(el.dataset.countdown).getTime() - now;
+    if (left <= 0) { el.innerHTML = `<span class="cd-done">${el.dataset.done}</span>`; return; }
+    const d = Math.floor(left / 864e5), h = Math.floor(left / 36e5) % 24, m = Math.floor(left / 6e4) % 60;
+    const box = (v, l) => `<span class="cd-box"><b>${bn(String(v).padStart(2, '0'))}</b><small>${l}</small></span>`;
+    el.innerHTML = `<span class="cd-label">${el.dataset.label}</span>` + (el.dataset.compact
+      ? `<b class="cd-inline">${bn(d)} দিন</b>`
+      : box(d, 'দিন') + box(h, 'ঘণ্টা') + box(m, 'মিনিট'));
+  });
+}
+if (cds.length) { tick(); setInterval(tick, 30000); }
 
 // ---------- Reveal on scroll + floating button ----------
 if ('IntersectionObserver' in window) {

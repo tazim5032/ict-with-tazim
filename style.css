@@ -294,3 +294,38 @@ details p{color:var(--ink2);margin-top:8px}
 .notfor .hand{margin-top:10px;font-size:1.15rem}
 @media (max-width:640px){.notes{display:grid;grid-template-columns:1fr 1fr}.notfor{padding:18px}}
 .notes{display:grid;grid-template-columns:repeat(2,minmax(0,190px));max-width:420px}
+
+/* ---------- Countdown ---------- */
+.countdown{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 22px}
+.countdown:empty{display:none}
+.cd-label{font-weight:600;margin-right:4px}
+.cd-box{display:inline-flex;flex-direction:column;align-items:center;min-width:62px;padding:6px 8px 4px;background:var(--ink);color:var(--yellow);border-radius:8px;box-shadow:3px 3px 0 var(--red);line-height:1}
+.cd-box b{font-size:1.7rem;font-weight:700}
+.cd-box small{color:#fff;font-size:.78rem;margin-top:4px;opacity:.85}
+.cd-done{font-weight:700;color:var(--green)}
+.countdown.mini{display:inline-flex;margin:0;gap:4px}
+.countdown.mini .cd-label{font-weight:400;margin:0;color:var(--mute)}
+.cd-inline{color:var(--red)}
+
+/* ---------- Honeypot ---------- */
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+/* ---------- Free cheat sheet ---------- */
+.cheat{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:40px;box-shadow:8px 8px 0 var(--yellow)}
+.cheat-copy p{margin:0 0 18px}
+.cheat-copy .hand.side{font-size:1.3rem;margin-top:14px}
+.cheat-pages{position:relative;display:block;height:300px;text-decoration:none;color:var(--ink)}
+.cheat-pages span{position:absolute;inset:0 30px 0 30px;background:var(--paper);border:2px solid var(--ink);border-radius:6px;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:18px 18px}
+.cheat-pages .pg2{transform:rotate(6deg) translate(18px,6px);background-color:#eef6ff}
+.cheat-pages .pg1{transform:rotate(-3deg);display:flex;flex-direction:column;gap:8px;padding:22px 24px;transition:transform .2s}
+.cheat-pages:hover .pg1{transform:rotate(-1deg) translateY(-6px)}
+.pg1 b{font-family:"Galada",cursive;font-size:1.6rem;color:var(--red);font-weight:400}
+.pg1 code{font-family:"JetBrains Mono",monospace;font-size:.9rem;background:#fff;border:1px dashed var(--ink2);border-radius:4px;padding:2px 8px;width:max-content}
+@media (max-width:860px){
+  .cheat{grid-template-columns:1fr;padding:26px 20px;gap:28px}
+  .cheat-pages{height:260px;max-width:340px}
+}
+@media (max-width:640px){.cd-box{min-width:54px}.cd-box b{font-size:1.4rem}}
+/* show <= == as typed, not as joined symbols */
+code,pre,.mono,.pg1 code,.term,.term *{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
